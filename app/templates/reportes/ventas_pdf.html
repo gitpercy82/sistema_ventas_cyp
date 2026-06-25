@@ -1,0 +1,137 @@
+{% extends "appbuilder/general.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fa fa-shopping-cart"></i> Reporte de Ventas</h2>
+                <div>
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fa fa-print"></i> Imprimir
+                    </button>
+                    <a href="{{ url_for('ReportesView.ventas_csv') }}" class="btn btn-success">
+                        <i class="fa fa-file-csv"></i> Descargar CSV
+                    </a>
+                    <a href="{{ url_for('ReportesView.index') }}" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+
+            <!-- Información del Reporte -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Fecha de generación:</strong> {{ datetime.now().strftime('%d/%m/%Y %H:%M') }}</p>
+                            <p><strong>Usuario:</strong> {{ g.user.first_name if g.user else 'Sistema' }}</p>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <p><strong>Total de registros:</strong> {{ ventas|length }}</p>
+                            <p><strong>Total vendido:</strong> Bs. {{ "%.2f"|format(ventas|sum(attribute='total_final')) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Ventas -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Detalle de Ventas</h5>
+                </div>
+                <div class="card-body">
+                    {% if ventas %}
+                    <table class="table table-striped table-bordered">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Código</th>
+                                <th>Cliente</th>
+                                <th>Fecha</th>
+                                <th>Forma Pago</th>
+                                <th>Subtotal</th>
+                                <th>Impuesto</th>
+                                <th>Descuento</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for venta in ventas %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong>{{ venta.codigo_venta }}</strong></td>
+                                <td>{{ venta.cliente.nombres_razon_social if venta.cliente else 'N/A' }}</td>
+                                <td>{{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') if venta.fecha_venta else 'N/A' }}</td>
+                                <td>
+                                    {% if venta.forma_pago == 'contado' %}
+                                        <span class="badge badge-success">Contado</span>
+                                    {% elif venta.forma_pago == 'credito' %}
+                                        <span class="badge badge-warning">Crédito</span>
+                                    {% elif venta.forma_pago == 'tarjeta' %}
+                                        <span class="badge badge-info">Tarjeta</span>
+                                    {% elif venta.forma_pago == 'transferencia' %}
+                                        <span class="badge badge-primary">Transferencia</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ venta.forma_pago }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">Bs. {{ "%.2f"|format(venta.subtotal) }}</td>
+                                <td class="text-right">Bs. {{ "%.2f"|format(venta.impuesto) }}</td>
+                                <td class="text-right">Bs. {{ "%.2f"|format(venta.descuento) }}</td>
+                                <td class="text-right"><strong>Bs. {{ "%.2f"|format(venta.total_final) }}</strong></td>
+                                <td>
+                                    {% if venta.estado == 'pagada' %}
+                                        <span class="badge badge-success">Pagada</span>
+                                    {% elif venta.estado == 'pendiente' %}
+                                        <span class="badge badge-warning">Pendiente</span>
+                                    {% elif venta.estado == 'parcial' %}
+                                        <span class="badge badge-info">Parcial</span>
+                                    {% elif venta.estado == 'anulada' %}
+                                        <span class="badge badge-danger">Anulada</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ venta.estado }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="thead-dark">
+                            <tr>
+                                <th colspan="5" class="text-right">TOTALES:</th>
+                                <th class="text-right">Bs. {{ "%.2f"|format(ventas|sum(attribute='subtotal')) }}</th>
+                                <th class="text-right">Bs. {{ "%.2f"|format(ventas|sum(attribute='impuesto')) }}</th>
+                                <th class="text-right">Bs. {{ "%.2f"|format(ventas|sum(attribute='descuento')) }}</th>
+                                <th class="text-right">Bs. {{ "%.2f"|format(ventas|sum(attribute='total_final')) }}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    {% else %}
+                    <div class="alert alert-warning text-center">
+                        <i class="fa fa-exclamation-triangle"></i> No hay ventas registradas en el período seleccionado.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos para impresión -->
+<style>
+    @media print {
+        .btn, .navbar, .sidebar, footer {
+            display: none !important;
+        }
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+        body {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
