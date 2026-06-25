@@ -1,0 +1,154 @@
+{% extends "appbuilder/base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2><i class="fa fa-dashboard"></i> Dashboard - Sistema Ventas CYP</h2>
+    <p class="text-muted">Bienvenido, {{ usuario.first_name if usuario else 'Usuario' }}</p>
+    
+    <!-- Tarjetas de resumen -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5>Ventas del Mes</h5>
+                    <h2>Bs. {{ "{:,.2f}".format(total_ventas_mes) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>Cotizaciones Vigentes</h5>
+                    <h2>{{ cotizaciones_pendientes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5>Pedidos Pendientes</h5>
+                    <h2>{{ pedidos_pendientes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Stock Bajo</h5>
+                    <h2>{{ stock_bajo|length }} productos</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gráficas -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Ventas de los últimos 7 días</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ventasChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Top 5 Productos Más Vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topProductosChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de stock bajo -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="fa fa-exclamation-triangle"></i> Productos con Stock Bajo</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Almacén</th>
+                                <th>Stock Actual</th>
+                                <th>Punto Reorden</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inv, prod in stock_bajo %}
+                            <tr>
+                                <td>{{ prod.nombre_producto }}</td>
+                                <td>{{ inv.almacen.nombre_almacen }}</td>
+                                <td>{{ inv.cantidad_actual }}</td>
+                                <td>{{ inv.punto_reorden }}</td>
+                                <td><span class="badge bg-danger">Reordenar</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Gráfica de ventas por día
+    const ctxVentas = document.getElementById('ventasChart').getContext('2d');
+    new Chart(ctxVentas, {
+        type: 'line',
+        data: {
+            labels: {{ labels_dias|tojson }},
+            datasets: [{
+                label: 'Ventas (Bs.)',
+                data: {{ ventas_dias|tojson }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+    
+    // Gráfica de top productos
+    const ctxTop = document.getElementById('topProductosChart').getContext('2d');
+    new Chart(ctxTop, {
+        type: 'bar',
+        data: {
+            labels: [{% for p in top_productos %}'{{ p[0]|truncate(20) }}',{% endfor %}],
+            datasets: [{
+                label: 'Cantidad Vendida',
+                data: [{% for p in top_productos %}{{ p[1] }},{% endfor %}],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y'
+        }
+    });
+</script>
+{% endblock %}
