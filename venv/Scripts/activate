@@ -35,7 +35,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV="C:\proyectos\sistema_ventas_cyp\venv"
+VIRTUAL_ENV="C:\proyectos\ventas_cyp_p\venv"
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set VIRTUAL_ENV=C:\proyectos\sistema_ventas_cyp\venv
+set VIRTUAL_ENV=C:\proyectos\ventas_cyp_p\venv
 
 if not defined PROMPT set PROMPT=$P$G
 

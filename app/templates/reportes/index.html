@@ -1,0 +1,57 @@
+{% extends "appbuilder/baselayout.html" %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="fa fa-file-pdf text-danger"></i> Generador de Reportes
+            </h2>
+            <p class="text-muted mb-0">Seleccione el tipo de reporte que desea generar</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for tipo in tipos_reporte %}
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100 reporte-card">
+                <div class="card-body text-center p-4">
+                    <div class="bg-{{ tipo.color }} bg-opacity-10 rounded-circle p-4 d-inline-block mb-3">
+                        <i class="fa {{ tipo.icon }} text-{{ tipo.color }} fs-1"></i>
+                    </div>
+                    <h5 class="card-title">{{ tipo.nombre }}</h5>
+                    <p class="text-muted small">Genera reporte PDF detallado</p>
+                    
+                    <!-- Formulario con filtros de fecha -->
+                    <form action="{{ url_for('ReportesView.generar', tipo=tipo.id) }}" method="GET">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <input type="date" name="fecha_desde" class="form-control form-control-sm" 
+                                       placeholder="Desde">
+                            </div>
+                            <div class="col-6">
+                                <input type="date" name="fecha_hasta" class="form-control form-control-sm"
+                                       placeholder="Hasta">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-{{ tipo.color }} w-100">
+                            <i class="fa fa-download"></i> Generar PDF
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.reporte-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.reporte-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15) !important;
+}
+</style>
+{% endblock %}

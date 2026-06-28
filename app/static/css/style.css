@@ -1,0 +1,102 @@
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --sidebar-width: 260px;
+    --accent: #667eea;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f5f7fb;
+}
+
+/* Sidebar con gradiente */
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: var(--primary-gradient);
+    position: sticky;
+    top: 0;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+}
+
+.sidebar .nav-link {
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: all 0.3s ease;
+    padding: 10px 15px;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255,255,255,0.15);
+    transform: translateX(5px);
+}
+
+/* Cards modernas */
+.card-stat {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+}
+
+.card-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.15);
+}
+
+.card-stat .icon-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+}
+
+.bg-gradient-blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+.bg-gradient-green { background: linear-gradient(135deg, #11998e, #38ef7d); }
+.bg-gradient-orange { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.bg-gradient-cyan { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+/* Tablas */
+.table thead th {
+    background: #f8f9fc;
+    border: none;
+    font-weight: 600;
+    color: #5a5c69;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+/* Botones */
+.btn-primary {
+    background: var(--primary-gradient);
+    border: none;
+    border-radius: 10px;
+    padding: 8px 20px;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+/* Dark mode */
+[data-bs-theme="dark"] {
+    background: #0f172a;
+}
+[data-bs-theme="dark"] .topbar {
+    background: #1e293b !important;
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in { animation: fadeInUp 0.5s ease-out; }
