@@ -52,6 +52,7 @@ def create_app():
         from app.views import reportes_view
         from app.views import ai_view
         from app.views import producto_proveedor_view
+        from app.views import graficas_view
         
         # 5. Configurar PERMISOS POR ROL
         _setup_roles_permissions()
@@ -62,6 +63,13 @@ def create_app():
             DashboardView, "Dashboard",
             icon="fa-dashboard", category="Principal"
         )
+    
+    # ============================================
+    # ENFOQUE B: Inyectar CSS moderno
+    # ============================================
+    @app.context_processor
+    def inject_modern_css():
+        return {'use_modern_css': True}
     
     return app
 
@@ -117,7 +125,7 @@ def _setup_roles_permissions():
         'ClienteModelView', 'ProductoModelView',
         'ProveedorModelView', 'CategoriaProductoModelView',
         'InventarioModelView', 'AlmacenModelView',
-        'ReportesView', 'AIView'
+        'ReportesView', 'AIView', 'GraficasView'
     ]
     
     permisos_usuario = 0

@@ -1,0 +1,178 @@
+{% extends "appbuilder/baselayout.html" %}
+
+{% block content %}
+{% if use_modern_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern_style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+{% endif %}
+
+<div class="container-fluid" style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+    <h2 style="color: #333; margin-bottom: 20px;">
+        <i class="fa fa-chart-pie" style="color: #667eea;"></i> Gráficas Avanzadas y Estadísticas
+    </h2>
+
+    <!-- Filtros de Fecha -->
+    <div class="card shadow-sm mb-4" style="border-radius: 12px; border: none;">
+        <div class="card-body">
+            <div class="row align-items-end g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Fecha Desde</label>
+                    <input type="date" id="fechaDesde" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Fecha Hasta</label>
+                    <input type="date" id="fechaHasta" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" onclick="cargarGraficaVentas()">
+                        <i class="fa fa-filter"></i> Filtrar Ventas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100" style="border-radius: 12px; border: none;">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="mb-0"><i class="fa fa-chart-line text-primary"></i> Ventas por Rango de Fechas</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartVentasRango" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100" style="border-radius: 12px; border: none;">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="mb-0"><i class="fa fa-trophy text-warning"></i> Top 5 Más Vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartMasVendidos"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border-radius: 12px; border: none;">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="mb-0"><i class="fa fa-chart-bar text-danger"></i> Top 5 Menos Vendidos</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartMenosVendidos" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm" style="border-radius: 12px; border: none;">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="mb-0"><i class="fa fa-users text-info"></i> Distribución de Usuarios por Rol</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartUsuariosRol"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border-radius: 12px; border: none;">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="mb-0"><i class="fa fa-user-tie text-success"></i> Rendimiento de Vendedores (Top 5)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="chartVendedores" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const hoy = new Date();
+    const hace30 = new Date();
+    hace30.setDate(hoy.getDate() - 30);
+    document.getElementById('fechaHasta').value = hoy.toISOString().split('T')[0];
+    document.getElementById('fechaDesde').value = hace30.toISOString().split('T')[0];
+    cargarGraficaVentas();
+    cargarProductos();
+    cargarUsuariosRoles();
+});
+
+function cargarGraficaVentas() {
+    const desde = document.getElementById('fechaDesde').value;
+    const hasta = document.getElementById('fechaHasta').value;
+    fetch(`/graficas/api/ventas-rango?desde=${desde}&hasta=${hasta}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                renderizarChart('chartVentasRango', 'line', data.labels, data.datos, 'Ventas (Bs)', '#667eea', '#764ba2');
+            }
+        });
+}
+
+function cargarProductos() {
+    fetch('/graficas/api/productos-top')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                renderizarChart('chartMasVendidos', 'doughnut', 
+                    data.mas_vendidos.map(p => p.producto), 
+                    data.mas_vendidos.map(p => p.cantidad), 'Cantidad', '#11998e', '#38ef7d');
+                renderizarChart('chartMenosVendidos', 'bar', 
+                    data.menos_vendidos.map(p => p.producto), 
+                    data.menos_vendidos.map(p => p.cantidad), 'Cantidad', '#f5576c', '#f093fb');
+            }
+        });
+}
+
+function cargarUsuariosRoles() {
+    fetch('/graficas/api/usuarios-roles')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                renderizarChart('chartUsuariosRol', 'pie', 
+                    data.usuarios_por_rol.map(u => u.rol), 
+                    data.usuarios_por_rol.map(u => u.cantidad), 'Usuarios', '#4facfe', '#00f2fe');
+                renderizarChart('chartVendedores', 'bar', 
+                    data.ventas_por_usuario.map(u => u.nombre), 
+                    data.ventas_por_usuario.map(u => u.total), 'Total Ventas (Bs)', '#11998e', '#38ef7d', true);
+            }
+        });
+}
+
+function renderizarChart(canvasId, type, labels, datos, label, color1, color2, horizontal = false) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    if (window[`chart_${canvasId}`]) { window[`chart_${canvasId}`].destroy(); }
+    let config = {
+        type: type,
+        data: {
+            labels: labels,
+            datasets: [{
+                label: label, data: datos,
+                backgroundColor: type === 'line' ? 'rgba(102, 126, 234, 0.2)' : ['#667eea', '#11998e', '#f5576c', '#4facfe', '#f093fb', '#ffd700'],
+                borderColor: color1, borderWidth: 2,
+                fill: type === 'line', tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            indexAxis: horizontal ? 'y' : 'x',
+            plugins: { legend: { display: type !== 'bar' && type !== 'line', position: 'bottom' } },
+            scales: type === 'bar' || type === 'line' ? {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            } : {}
+        }
+    };
+    window[`chart_${canvasId}`] = new Chart(ctx, config);
+}
+</script>
+{% endblock %}

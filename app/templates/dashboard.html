@@ -1,6 +1,12 @@
 {% extends "appbuilder/baselayout.html" %}
 
 {% block content %}
+{% if use_modern_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern_style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+{% endif %}
+
 <div class="container-fluid p-4">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -26,11 +32,8 @@
     </div>
     {% endif %}
     
-    <!-- ============================================ -->
     <!-- KPIs PRINCIPALES -->
-    <!-- ============================================ -->
     <div class="row g-3 mb-4">
-        <!-- Ventas del Mes -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100 card-kpi">
                 <div class="card-body">
@@ -50,7 +53,6 @@
             </div>
         </div>
         
-        <!-- Ventas de Hoy -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100 card-kpi">
                 <div class="card-body">
@@ -70,7 +72,6 @@
             </div>
         </div>
         
-        <!-- Clientes -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100 card-kpi">
                 <div class="card-body">
@@ -90,7 +91,6 @@
             </div>
         </div>
         
-        <!-- Stock Bajo -->
         <div class="col-xl-3 col-md-6">
             <div class="card border-0 shadow-sm h-100 card-kpi">
                 <div class="card-body">
@@ -113,11 +113,8 @@
         </div>
     </div>
     
-    <!-- ============================================ -->
     <!-- GRÁFICAS PRINCIPALES -->
-    <!-- ============================================ -->
     <div class="row g-3 mb-4">
-        <!-- Gráfica de Ventas (30 días) -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 pt-3">
@@ -132,7 +129,6 @@
             </div>
         </div>
         
-        <!-- Top Productos -->
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 pt-3">
@@ -149,7 +145,6 @@
     </div>
     
     <div class="row g-3 mb-4">
-        <!-- Ventas Mensuales -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 pt-3">
@@ -164,7 +159,6 @@
             </div>
         </div>
         
-        <!-- Formas de Pago -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 pt-3">
@@ -180,9 +174,7 @@
         </div>
     </div>
     
-    <!-- ============================================ -->
     <!-- ÚLTIMAS VENTAS -->
-    <!-- ============================================ -->
     <div class="row g-3">
         <div class="col-12">
             <div class="card border-0 shadow-sm">
@@ -252,12 +244,9 @@
     </div>
 </div>
 
-<!-- ============================================ -->
-<!-- SCRIPTS DE GRÁFICAS (Chart.js) -->
-<!-- ============================================ -->
+<!-- SCRIPTS DE GRÁFICAS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-// Colores del tema
 const colores = {
     primary: '#0d6efd',
     success: '#198754',
@@ -267,9 +256,7 @@ const colores = {
     purple: '#6f42c1'
 };
 
-// ============================================
-// GRÁFICA 1: Ventas últimos 30 días
-// ============================================
+// Gráfica 1: Ventas últimos 30 días
 const ctxVentas = document.getElementById('chartVentas').getContext('2d');
 const gradientVentas = ctxVentas.createLinearGradient(0, 0, 0, 300);
 gradientVentas.addColorStop(0, 'rgba(13, 110, 253, 0.3)');
@@ -300,8 +287,6 @@ new Chart(ctxVentas, {
             tooltip: {
                 backgroundColor: 'rgba(0,0,0,0.8)',
                 padding: 12,
-                titleFont: { size: 14 },
-                bodyFont: { size: 13 },
                 callbacks: {
                     label: function(ctx) {
                         return 'Bs ' + ctx.parsed.y.toLocaleString('es-BO', {minimumFractionDigits: 2});
@@ -319,16 +304,12 @@ new Chart(ctxVentas, {
                     }
                 }
             },
-            x: {
-                grid: { display: false }
-            }
+            x: { grid: { display: false } }
         }
     }
 });
 
-// ============================================
-// GRÁFICA 2: Top 5 Productos
-// ============================================
+// Gráfica 2: Top 5 Productos
 const ctxTop = document.getElementById('chartTopProductos').getContext('2d');
 new Chart(ctxTop, {
     type: 'doughnut',
@@ -336,13 +317,7 @@ new Chart(ctxTop, {
         labels: {{ top_productos_labels|tojson }},
         datasets: [{
             data: {{ top_productos_data|tojson }},
-            backgroundColor: [
-                colores.primary,
-                colores.success,
-                colores.warning,
-                colores.danger,
-                colores.purple
-            ],
+            backgroundColor: [colores.primary, colores.success, colores.warning, colores.danger, colores.purple],
             borderWidth: 2,
             borderColor: '#fff'
         }]
@@ -350,17 +325,12 @@ new Chart(ctxTop, {
     options: {
         responsive: true,
         plugins: {
-            legend: {
-                position: 'bottom',
-                labels: { padding: 15, font: { size: 11 } }
-            }
+            legend: { position: 'bottom', labels: { padding: 15, font: { size: 11 } } }
         }
     }
 });
 
-// ============================================
-// GRÁFICA 3: Ventas Mensuales
-// ============================================
+// Gráfica 3: Ventas Mensuales
 const ctxMensual = document.getElementById('chartMensual').getContext('2d');
 new Chart(ctxMensual, {
     type: 'bar',
@@ -377,27 +347,19 @@ new Chart(ctxMensual, {
     options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-            legend: { display: false }
-        },
+        plugins: { legend: { display: false } },
         scales: {
             y: {
                 beginAtZero: true,
                 grid: { color: 'rgba(0,0,0,0.05)' },
-                ticks: {
-                    callback: function(value) {
-                        return 'Bs ' + value.toLocaleString('es-BO');
-                    }
-                }
+                ticks: { callback: function(value) { return 'Bs ' + value.toLocaleString('es-BO'); } }
             },
             x: { grid: { display: false } }
         }
     }
 });
 
-// ============================================
-// GRÁFICA 4: Formas de Pago
-// ============================================
+// Gráfica 4: Formas de Pago
 const ctxFormas = document.getElementById('chartFormasPago').getContext('2d');
 new Chart(ctxFormas, {
     type: 'pie',
@@ -405,13 +367,7 @@ new Chart(ctxFormas, {
         labels: {{ formas_pago_labels|tojson }},
         datasets: [{
             data: {{ formas_pago_datos|tojson }},
-            backgroundColor: [
-                colores.success,
-                colores.primary,
-                colores.warning,
-                colores.purple,
-                colores.info
-            ],
+            backgroundColor: [colores.success, colores.primary, colores.warning, colores.purple, colores.info],
             borderWidth: 2,
             borderColor: '#fff'
         }]
@@ -419,29 +375,15 @@ new Chart(ctxFormas, {
     options: {
         responsive: true,
         plugins: {
-            legend: {
-                position: 'bottom',
-                labels: { padding: 15, font: { size: 11 } }
-            }
+            legend: { position: 'bottom', labels: { padding: 15, font: { size: 11 } } }
         }
     }
 });
 </script>
 
-<!-- Estilos adicionales -->
 <style>
-.card-kpi {
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-.card-kpi:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
-}
-.table thead th {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: 600;
-}
+.card-kpi { transition: transform 0.2s, box-shadow 0.2s; }
+.card-kpi:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important; }
+.table thead th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
 </style>
 {% endblock %}

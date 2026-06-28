@@ -1,6 +1,12 @@
 {% extends "appbuilder/baselayout.html" %}
 
 {% block content %}
+{% if use_modern_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern_style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+{% endif %}
+
 <div class="container-fluid p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -22,16 +28,13 @@
                     <h5 class="card-title">{{ tipo.nombre }}</h5>
                     <p class="text-muted small">Genera reporte PDF detallado</p>
                     
-                    <!-- Formulario con filtros de fecha -->
                     <form action="{{ url_for('ReportesView.generar', tipo=tipo.id) }}" method="GET">
                         <div class="row g-2 mb-3">
                             <div class="col-6">
-                                <input type="date" name="fecha_desde" class="form-control form-control-sm" 
-                                       placeholder="Desde">
+                                <input type="date" name="fecha_desde" class="form-control form-control-sm" placeholder="Desde">
                             </div>
                             <div class="col-6">
-                                <input type="date" name="fecha_hasta" class="form-control form-control-sm"
-                                       placeholder="Hasta">
+                                <input type="date" name="fecha_hasta" class="form-control form-control-sm" placeholder="Hasta">
                             </div>
                         </div>
                         <button type="submit" class="btn btn-{{ tipo.color }} w-100">
@@ -46,12 +49,7 @@
 </div>
 
 <style>
-.reporte-card {
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-.reporte-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15) !important;
-}
+.reporte-card { transition: transform 0.3s, box-shadow 0.3s; }
+.reporte-card:hover { transform: translateY(-5px); box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15) !important; }
 </style>
 {% endblock %}

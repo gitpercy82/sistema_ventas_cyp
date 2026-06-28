@@ -1,0 +1,185 @@
+{% extends "appbuilder/baselayout.html" %}
+
+{% block content %}
+{% if use_modern_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern_style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+{% endif %}
+
+<div class="container-fluid" style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h2 style="margin: 0; color: #333;">
+                <i class="fa fa-robot" style="color: #667eea;"></i> Pronósticos con Google Gemini AI
+            </h2>
+            <p style="color: #6c757d; margin: 5px 0 0 0;">
+                <i class="fa fa-brain"></i> Análisis inteligente basado en datos históricos
+            </p>
+        </div>
+        <button id="btnRefrescar" class="btn btn-primary btn-lg" onclick="refrescarTodo()">
+            <i class="fa fa-sync-alt"></i> Regenerar Pronósticos
+        </button>
+    </div>
+    
+    <div style="display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
+        <button class="tab-btn active" onclick="cambiarTab('ventas', this)" style="padding: 12px 24px; border: 2px solid #667eea; background: #667eea; color: white; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600;">
+            <i class="fa fa-chart-line"></i> Ventas
+        </button>
+        <button class="tab-btn" onclick="cambiarTab('compras', this)" style="padding: 12px 24px; border: 2px solid #667eea; background: white; color: #667eea; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600;">
+            <i class="fa fa-shopping-bag"></i> Compras
+        </button>
+        <button class="tab-btn" onclick="cambiarTab('clientes', this)" style="padding: 12px 24px; border: 2px solid #667eea; background: white; color: #667eea; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600;">
+            <i class="fa fa-users"></i> Clientes
+        </button>
+    </div>
+    
+    <div id="tab-ventas" class="tab-content-custom" style="display: block;">
+        <div id="loadingVentas" style="text-align: center; padding: 40px;">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p style="margin-top: 15px; color: #6c757d; font-size: 16px;">Cargando pronósticos de ventas...</p>
+        </div>
+        <div id="pronosticosVentas" style="display: flex; flex-wrap: wrap; gap: 20px; min-height: 100px;"></div>
+    </div>
+    
+    <div id="tab-compras" class="tab-content-custom" style="display: none;">
+        <div id="loadingCompras" style="text-align: center; padding: 40px;">
+            <div class="spinner-border text-success" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p style="margin-top: 15px; color: #6c757d; font-size: 16px;">Cargando pronósticos de compras...</p>
+        </div>
+        <div id="pronosticosCompras" style="display: flex; flex-wrap: wrap; gap: 20px; min-height: 100px;"></div>
+    </div>
+    
+    <div id="tab-clientes" class="tab-content-custom" style="display: none;">
+        <div id="loadingClientes" style="text-align: center; padding: 40px;">
+            <div class="spinner-border text-info" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p style="margin-top: 15px; color: #6c757d; font-size: 16px;">Cargando pronósticos de clientes...</p>
+        </div>
+        <div id="pronosticosClientes" style="display: flex; flex-wrap: wrap; gap: 20px; min-height: 100px;"></div>
+    </div>
+</div>
+
+<style>
+.card-pronostico {
+    border: none; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease; overflow: hidden; background: white;
+    flex: 1; min-width: 300px; max-width: 400px;
+}
+.card-pronostico:hover { transform: translateY(-8px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+.card-header-gradiente {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; padding: 20px; position: relative; min-height: 80px;
+}
+.badge-confianza {
+    position: absolute; top: 15px; right: 15px;
+    background: rgba(255,255,255,0.3); padding: 6px 12px;
+    border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+}
+.badge-tipo {
+    display: inline-block; padding: 4px 12px; border-radius: 12px;
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-top: 10px;
+}
+.tipo-ventas { background: #e3f2fd; color: #1976d2; }
+.tipo-productos { background: #f3e5f5; color: #7b1fa2; }
+.tipo-estrategia { background: #fff3e0; color: #f57c00; }
+.tipo-inventario { background: #e8f5e9; color: #388e3c; }
+.tipo-proveedores { background: #fce4ec; color: #c2185b; }
+.tipo-compras { background: #e0f2f1; color: #00796b; }
+.tipo-fidelizacion { background: #fff8e1; color: #f9a825; }
+.tipo-crecimiento { background: #e1f5fe; color: #0277bd; }
+.tipo-segmentacion { background: #f1f8e9; color: #558b2f; }
+.alerta-modelo {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; padding: 15px 20px; margin-bottom: 20px;
+    border-radius: 10px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+.tab-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+</style>
+
+<script>
+console.log('🤖 Script de pronósticos cargado');
+
+window.addEventListener('load', function() {
+    console.log('📊 Página cargada, iniciando carga de pronósticos...');
+    cargarPronosticosVentas();
+    setTimeout(() => { cargarPronosticosCompras(); cargarPronosticosClientes(); }, 500);
+});
+
+function cambiarTab(tabName, btnElement) {
+    document.querySelectorAll('.tab-content-custom').forEach(tab => { tab.style.display = 'none'; });
+    document.getElementById(`tab-${tabName}`).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.style.background = 'white'; btn.style.color = '#667eea';
+    });
+    btnElement.style.background = '#667eea'; btnElement.style.color = 'white';
+}
+
+function refrescarTodo() {
+    const btn = document.getElementById('btnRefrescar');
+    btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Regenerando...';
+    cargarPronosticosVentas(); cargarPronosticosCompras(); cargarPronosticosClientes();
+    setTimeout(() => { btn.disabled = false; btn.innerHTML = '<i class="fa fa-sync-alt"></i> Regenerar Pronósticos'; }, 2000);
+}
+
+function cargarPronosticosVentas() { cargar('/ai/api/pronosticos/ventas', 'pronosticosVentas', 'loadingVentas', 'primary'); }
+function cargarPronosticosCompras() { cargar('/ai/api/pronosticos/compras', 'pronosticosCompras', 'loadingCompras', 'success'); }
+function cargarPronosticosClientes() { cargar('/ai/api/pronosticos/clientes', 'pronosticosClientes', 'loadingClientes', 'info'); }
+
+function cargar(url, containerId, loadingId, color) {
+    document.getElementById(loadingId).style.display = 'block';
+    document.getElementById(containerId).innerHTML = '';
+    fetch(url).then(r => r.json()).then(data => {
+        document.getElementById(loadingId).style.display = 'none';
+        if (data.success) renderizarPronosticos(data.pronosticos, containerId, color, data.modelo_ia);
+        else mostrarError(containerId, data.error);
+    }).catch(err => { document.getElementById(loadingId).style.display = 'none'; mostrarError(containerId, err.message); });
+}
+
+function renderizarPronosticos(pronosticos, containerId, color, modeloIA) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const iconos = {'ventas':'fa-chart-line','productos':'fa-box','estrategia':'fa-chess','inventario':'fa-warehouse','proveedores':'fa-truck','compras':'fa-shopping-cart','fidelizacion':'fa-heart','crecimiento':'fa-arrow-up','segmentacion':'fa-users-cog'};
+    const esFallback = modeloIA === 'Fallback (predefinido)';
+    const badgeColor = esFallback ? 'warning' : 'success';
+    const badgeTexto = esFallback ? 'Modo Fallback Activo' : 'Conectado a Gemini';
+    
+    let html = `<div style="width: 100%; margin-bottom: 20px;">
+        <div class="alerta-modelo">
+            <div><i class="fa fa-robot" style="font-size: 1.2rem;"></i> <strong style="font-size: 1.1rem;">Modelo IA:</strong> <span style="font-size: 1.1rem; margin-left: 5px;">${modeloIA}</span></div>
+            <span class="badge bg-${badgeColor}" style="padding: 8px 15px; font-size: 0.9rem;">${badgeTexto}</span>
+        </div>
+    </div>`;
+    
+    pronosticos.forEach((p, index) => {
+        const icono = iconos[p.tipo] || 'fa-lightbulb';
+        html += `<div class="card-pronostico">
+            <div class="card-header-gradiente">
+                <div class="badge-confianza"><i class="fa fa-bullseye"></i> ${p.confianza}% confianza</div>
+                <h5 style="margin: 0; padding-right: 100px; font-size: 1.2rem;"><i class="fa ${icono}" style="font-size: 1.3rem;"></i> ${p.titulo}</h5>
+            </div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 15px; color: #333; font-size: 0.95rem; line-height: 1.6;">${p.prediccion}</p>
+                <span class="badge-tipo tipo-${p.tipo}">${p.tipo}</span>
+            </div>
+            <div style="background: #f8f9fa; padding: 12px 20px; border-top: 1px solid #e9ecef;">
+                <small style="color: #6c757d;"><i class="fa fa-robot"></i> Pronóstico #${index + 1}</small>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function mostrarError(containerId, mensaje) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = `<div style="width: 100%; padding: 20px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; color: #721c24;">
+        <i class="fa fa-exclamation-triangle" style="font-size: 1.5rem;"></i>
+        <strong style="font-size: 1.1rem; margin-left: 10px;">Error:</strong>
+        <span style="margin-left: 10px;">${mensaje}</span>
+    </div>`;
+}
+</script>
+{% endblock %}
